@@ -177,7 +177,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
         <div class="jo-legend"><span><i class="sw-a"></i><b id="leg-ed">Édition</b></span><span><i class="sw-b"></i>Moyenne 12 éditions précédentes</span></div>
         <div class="jo-chart" id="chart-zone" data-source="profils profils_ref"></div>
         <div class="jo-chart" id="chart-age" data-source="profils profils_ref"></div>
-        <p class="jo-comment" id="age-comment" hidden>Les 45-74 ans représentent à eux seuls <b class="jo-hl" data-source="part_45_74" data-field="part_billets">—</b> des ventes générées.</p>
+        <p class="jo-comment" id="age-comment" hidden>Les 25-54 ans représentent à eux seuls <b class="jo-hl" data-source="part_25_54" data-field="part_billets">—</b> des ventes générées.</p>
       </div>
     </div>
   </section>
@@ -342,19 +342,19 @@ dash.calc('profils_ref', {
     return out;
   },
 });
-dash.calc('part_45_74', {
-  title: 'Part des ventes des 45-74 ans',
-  description: 'Billets achetés par les 45-54, 55-64 et 65-74 ans, divisés par le total des billets de l\'édition (âges inconnus compris).',
+dash.calc('part_25_54', {
+  title: 'Part des ventes des 25-54 ans',
+  description: 'Billets achetés par les 25-34, 35-44 et 45-54 ans, divisés par le total des billets de l\'édition (âges inconnus compris).',
   inputs: ['profils'],
   fn: (profils) => {
     const out = {};
     profils.filter((p) => p.dimension === "Tranche d'âge").forEach((p) => {
-      const o = out[p.edition] = out[p.edition] || {edition: p.edition, billets_45_74: 0, billets_total: 0};
+      const o = out[p.edition] = out[p.edition] || {edition: p.edition, billets_25_54: 0, billets_total: 0};
       const b = +p.billets || 0;
       o.billets_total += b;
-      if (['45-54', '55-64', '65-74'].includes(p.categorie)) o.billets_45_74 += b;
+      if (['25-34', '35-44', '45-54'].includes(p.categorie)) o.billets_25_54 += b;
     });
-    return Object.values(out).map((o) => ({...o, part_billets: o.billets_total ? o.billets_45_74 / o.billets_total : null}));
+    return Object.values(out).map((o) => ({...o, part_billets: o.billets_total ? o.billets_25_54 / o.billets_total : null}));
   },
 });
 </script>
@@ -757,7 +757,7 @@ dash.calc('part_45_74', {
   const fr0 = window.JO.fr.format('.0%');
   dash.onData(() => {
     const ce = current();
-    const pc = dash.data('part_45_74'), cm = document.getElementById('age-comment');
+    const pc = dash.data('part_25_54'), cm = document.getElementById('age-comment');
     const row = (pc.status === 'ok' && ce) ? pc.data.find((r) => r.edition === ce.edition) : null;
     cm.hidden = !(row && row.part_billets != null);
     if (row && row.part_billets != null) {
